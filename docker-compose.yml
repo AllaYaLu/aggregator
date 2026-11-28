@@ -19,6 +19,8 @@ services:
     restart: always
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-card_user}:${POSTGRES_PASSWORD:-card_pass}@db:5432/${POSTGRES_DB:-cards_db}
+    volumes:
+      - media_data:/app/media
     depends_on:
       db:
         condition: service_healthy
@@ -28,8 +30,11 @@ services:
     restart: always
     ports:
       - "80:80"
+    volumes:
+      - media_data:/usr/share/nginx/html/media
     depends_on:
       - backend
 
 volumes:
   postgres_data:
+  media_data:
