@@ -49,6 +49,14 @@ class BankCardAdmin(ModelView, model=BankCard):
         "cashback_percent": FloatField,
         "card_type": SelectField,
     }
+    
+    form_args = {
+        "card_type": {
+            "coerce": str,
+            "validate_choice": False,
+        }
+    }
+    
 
     async def scaffold_form(self, rules=None):
         form_class = await super().scaffold_form(rules)

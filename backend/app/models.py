@@ -23,3 +23,5 @@ class BankCard(Base):
     image_url = Column(String, nullable=True)                # Логотип банка
     card_image_url = Column(String, nullable=True)           # Обложка самой карты
     apply_url = Column(String, nullable=False)
+    image_file = None
+    card_image_file = None
