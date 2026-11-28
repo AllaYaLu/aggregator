@@ -22,3 +22,27 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+
+# Node / React
+node_modules/
+dist/
+build/
+
+# Environment variables (секреты и пароли)
+.env
+*.env
+
+# IDE
+.vscode/
+.idea/
+
+media/
+backend/media/
