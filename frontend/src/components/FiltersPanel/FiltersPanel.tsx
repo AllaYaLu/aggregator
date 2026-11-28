@@ -1,10 +1,16 @@
 import type { CardTypeOption } from '../../types/card';
+import { getCategoryIcon } from '../../utils/categoryIcon';
 import styles from './FiltersPanel.module.css';
 
 interface FiltersPanelProps {
+  search: string;
+  onSearchChange: (value: string) => void;
   cardTypes: CardTypeOption[];
   cardType: string;
   onCardTypeChange: (value: string) => void;
+  categories: string[];
+  selectedCategory: string;
+  onCategoryChange: (value: string) => void;
   minCashback: string;
   onMinCashbackChange: (value: string) => void;
   freeOnly: boolean;
@@ -12,9 +18,14 @@ interface FiltersPanelProps {
 }
 
 export function FiltersPanel({
+  search,
+  onSearchChange,
   cardTypes,
   cardType,
   onCardTypeChange,
+  categories,
+  selectedCategory,
+  onCategoryChange,
   minCashback,
   onMinCashbackChange,
   freeOnly,
@@ -22,6 +33,17 @@ export function FiltersPanel({
 }: FiltersPanelProps) {
   return (
     <section className={styles.panel}>
+      <div className={styles.group}>
+        <label className={styles.label}>Быстрый поиск</label>
+        <input
+          type="text"
+          className={styles.input}
+          placeholder="Банк, карта или категория..."
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+        />
+      </div>
+
       <div className={styles.group}>
         <label className={styles.label}>Тип карты</label>
         <select
@@ -32,7 +54,23 @@ export function FiltersPanel({
           <option value="">Все карты</option>
           {cardTypes.map((type) => (
             <option key={type.slug} value={type.slug}>
-              {type.name}
+              {type.icon ? `${type.icon} ` : ''}{type.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className={styles.group}>
+        <label className={styles.label}>Категория кэшбэка</label>
+        <select
+          className={styles.input}
+          value={selectedCategory}
+          onChange={(e) => onCategoryChange(e.target.value)}
+        >
+          <option value="">Все категории</option>
+          {categories.map((cat) => (
+            <option key={cat} value={cat}>
+              {getCategoryIcon(cat)} {cat}
             </option>
           ))}
         </select>

@@ -9,4 +9,5 @@ target-version = "py312"
 [tool.ruff.lint]
 # Включаем базовые проверки и игнорируем B008 (стандартный Depends в FastAPI)
 select = ["E", "F", "I", "UP", "B"]
-ignore = ["B008"]
+ignore = ["B008", "E501"]
+

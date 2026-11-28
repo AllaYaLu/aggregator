@@ -1,12 +1,31 @@
+from datetime import date
+
 from pydantic import BaseModel, Field
 
 
 class CardTypeResponse(BaseModel):
     slug: str
     name: str
+    icon: str | None = None
 
     class Config:
         from_attributes = True
+
+
+class CardBadgeResponse(BaseModel):
+    id: int
+    name: str
+    bg_color: str
+    text_color: str
+
+    class Config:
+        from_attributes = True
+
+
+class ExtraConditionItem(BaseModel):
+    label: str
+    value: str
+    is_highlighted: bool = False
 
 
 class CardBase(BaseModel):
@@ -15,6 +34,15 @@ class CardBase(BaseModel):
     card_type: str = Field(..., min_length=2, max_length=50)
     annual_fee: int = Field(default=0, ge=0)
     cashback_percent: float = Field(default=0.0, ge=0.0, le=100.0)
+    interest_rate: float = Field(default=0.0, ge=0.0, le=100.0)
+    grace_period: int = Field(default=0, ge=0)
+    cashback_categories: str | None = None
+    description: str | None = None
+    promo_text: str | None = None
+    promo_until: date | None = None
+    extra_conditions: list[ExtraConditionItem] = Field(default_factory=list)
+    is_featured: bool = True
+    sort_order: int = 100
     apply_url: str
     image_url: str | None = None
     card_image_url: str | None = None
@@ -26,6 +54,7 @@ class CardCreate(CardBase):
 
 class CardResponse(CardBase):
     id: int
+    badge: CardBadgeResponse | None = None
 
     class Config:
         from_attributes = True
