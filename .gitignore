@@ -17,3 +17,8 @@ build/
 # IDE
 .vscode/
 .idea/
+
+media/
+backend/media/
+
+git checkout -- backend/cards.db
