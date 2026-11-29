@@ -9,7 +9,7 @@ from starlette.datastructures import UploadFile
 from wtforms import Field, FileField, FloatField, SelectField, StringField
 
 from .database import SessionLocal
-from .models import BankCard, CardBadge, CardType
+from .models import BankCard, CardBadge, CardType, Region
 
 MEDIA_ROOT = Path(__file__).resolve().parent.parent / "media"
 
@@ -103,6 +103,144 @@ class ExtraConditionsWidget:
             }});
 
             render();
+        }})();
+        </script>
+        """
+        return Markup(html)
+
+
+class RegionsModalWidget:
+    """Удобное модальное окно с поиском и чекбоксами для выбора регионов РФ."""
+
+    def __call__(self, field, **kwargs):
+        options = []
+        selected_ids = []
+        for val, label, selected, *_ in field.iter_choices():
+            options.append({"id": str(val), "label": str(label)})
+            if selected:
+                selected_ids.append(str(val))
+
+        options_json = json.dumps(options, ensure_ascii=False).replace("'", "&#39;")
+        selected_json = json.dumps(selected_ids, ensure_ascii=False).replace("'", "&#39;")
+
+        html = f"""
+        <div id="regions-picker-root">
+            <select id="{field.id}" name="{field.name}" multiple style="display: none;"></select>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <button type="button" id="rp-open-btn" class="btn btn-outline-primary btn-sm">
+                    🗺️ Выбрать регионы (<span id="rp-count">{len(selected_ids)}</span>)
+                </button>
+                <button type="button" id="rp-clear-btn" class="btn btn-outline-secondary btn-sm">
+                    Очистить
+                </button>
+            </div>
+            <div id="rp-tags" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;"></div>
+
+            <!-- Модальное окно -->
+            <div id="rp-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+                <div style="background: #fff; border-radius: 12px; width: 100%; max-width: 820px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
+                    <div style="padding: 16px 20px; border-bottom: 1px solid #dee2e6; display: flex; justify-content: space-between; align-items: center;">
+                        <h5 style="margin: 0; font-weight: 700;">Выбор регионов РФ</h5>
+                        <button type="button" id="rp-close-x" class="btn-close" aria-label="Close"></button>
+                    </div>
+                    <div style="padding: 12px 20px; border-bottom: 1px solid #e9ecef; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: #f8f9fa;">
+                        <input type="text" id="rp-search" class="form-control form-control-sm" placeholder="Поиск по названию или коду региона..." style="flex: 1; min-width: 220px;" />
+                        <button type="button" id="rp-select-all" class="btn btn-sm btn-outline-primary">Выбрать все</button>
+                        <button type="button" id="rp-deselect-all" class="btn btn-sm btn-outline-secondary">Снять все</button>
+                    </div>
+                    <div id="rp-list" style="padding: 16px 20px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px;"></div>
+                    <div style="padding: 12px 20px; border-top: 1px solid #dee2e6; display: flex; justify-content: space-between; align-items: center;">
+                        <span class="text-muted small">Выбрано регионов: <strong id="rp-modal-count">{len(selected_ids)}</strong></span>
+                        <button type="button" id="rp-done-btn" class="btn btn-primary btn-sm">Готово</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+        (function() {{
+            const allOptions = JSON.parse('{options_json}');
+            const selectedSet = new Set(JSON.parse('{selected_json}'));
+            const hiddenSelect = document.getElementById("{field.id}");
+            const modal = document.getElementById("rp-modal");
+            const listEl = document.getElementById("rp-list");
+            const searchEl = document.getElementById("rp-search");
+            const countEl = document.getElementById("rp-count");
+            const modalCountEl = document.getElementById("rp-modal-count");
+            const tagsEl = document.getElementById("rp-tags");
+
+            function syncSelectAndTags() {{
+                hiddenSelect.innerHTML = "";
+                tagsEl.innerHTML = "";
+                let count = 0;
+                allOptions.forEach(opt => {{
+                    const isSel = selectedSet.has(opt.id);
+                    const optionEl = document.createElement("option");
+                    optionEl.value = opt.id;
+                    optionEl.textContent = opt.label;
+                    optionEl.selected = isSel;
+                    hiddenSelect.appendChild(optionEl);
+
+                    if (isSel) {{
+                        count++;
+                        const badge = document.createElement("span");
+                        badge.style.cssText = "background: #f1e6ff; color: #4a0e80; border: 1px solid #d5b8ff; border-radius: 16px; padding: 2px 10px; font-size: 12px; font-weight: 600;";
+                        badge.textContent = opt.label;
+                        tagsEl.appendChild(badge);
+                    }}
+                }});
+                countEl.textContent = count;
+                modalCountEl.textContent = count;
+            }}
+
+            function renderCheckboxes() {{
+                const q = searchEl.value.trim().toLowerCase();
+                listEl.innerHTML = "";
+                allOptions.forEach(opt => {{
+                    if (q && !opt.label.toLowerCase().includes(q)) return;
+                    const label = document.createElement("label");
+                    label.style.cssText = "display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; border: 1px solid #e9ecef; cursor: pointer; font-size: 13px; margin: 0; background: " + (selectedSet.has(opt.id) ? "#f8f2ff" : "#fff") + ";";
+                    const cb = document.createElement("input");
+                    cb.type = "checkbox";
+                    cb.checked = selectedSet.has(opt.id);
+                    cb.addEventListener("change", () => {{
+                        if (cb.checked) selectedSet.add(opt.id);
+                        else selectedSet.delete(opt.id);
+                        label.style.background = cb.checked ? "#f8f2ff" : "#fff";
+                        syncSelectAndTags();
+                    }});
+                    const span = document.createElement("span");
+                    span.textContent = opt.label;
+                    label.appendChild(cb);
+                    label.appendChild(span);
+                    listEl.appendChild(label);
+                }});
+            }}
+
+            document.getElementById("rp-open-btn").addEventListener("click", () => {{
+                modal.style.display = "flex";
+                renderCheckboxes();
+                searchEl.focus();
+            }});
+            document.getElementById("rp-close-x").addEventListener("click", () => modal.style.display = "none");
+            document.getElementById("rp-done-btn").addEventListener("click", () => modal.style.display = "none");
+            modal.addEventListener("click", (e) => {{ if (e.target === modal) modal.style.display = "none"; }});
+            document.getElementById("rp-clear-btn").addEventListener("click", () => {{
+                selectedSet.clear();
+                syncSelectAndTags();
+            }});
+            document.getElementById("rp-select-all").addEventListener("click", () => {{
+                allOptions.forEach(opt => selectedSet.add(opt.id));
+                syncSelectAndTags();
+                renderCheckboxes();
+            }});
+            document.getElementById("rp-deselect-all").addEventListener("click", () => {{
+                selectedSet.clear();
+                syncSelectAndTags();
+                renderCheckboxes();
+            }});
+            searchEl.addEventListener("input", renderCheckboxes);
+
+            syncSelectAndTags();
         }})();
         </script>
         """
@@ -214,15 +352,18 @@ class BankCardAdmin(ModelView, model=BankCard):
         "extra_conditions": "Дополнительные условия карты",
         "is_featured": "Показывать на главной странице",
         "sort_order": "Порядок сортировки",
-        "apply_url": "Партнёрская ссылка (Пампаду)",
+        "apply_url": "Партнёрская ссылка",
         "image_url": "Ссылка на логотип банка",
         "card_image_url": "Ссылка на обложку карты",
+        "availability_mode": "География действия карты",
+        "regions": "Выбранные регионы РФ",
     }
 
     form_overrides = {
         "cashback_percent": FloatField,
         "interest_rate": FloatField,
         "card_type": SelectField,
+        "availability_mode": SelectField,
         "extra_conditions": ExtraConditionsField,
     }
 
@@ -267,6 +408,17 @@ class BankCardAdmin(ModelView, model=BankCard):
         "sort_order": {
             "description": "Чем меньше число (например, 1, 10, 50), тем левее и выше карта будет в выдаче."
         },
+        "availability_mode": {
+            "choices": [
+                ("all", "Вся Россия (без ограничений)"),
+                ("include", "Только выбранные регионы"),
+                ("exclude", "Вся Россия, кроме выбранных регионов"),
+            ],
+            "description": "Определяет, как применяется список регионов ниже.",
+        },
+        "regions": {
+            "description": "Выберите один или несколько регионов (не требуется, если выбрано «Вся Россия»)."
+        },
     }
 
     async def scaffold_form(self, rules=None):
@@ -278,6 +430,7 @@ class BankCardAdmin(ModelView, model=BankCard):
             choices = [("debit", "Дебетовая (debit)"), ("credit", "Кредитная (credit)")]
         form_class.card_type.kwargs["choices"] = choices
 
+        form_class.regions.kwargs["widget"] = RegionsModalWidget()
         form_class.image_file = FileField("Загрузить логотип банка с компьютера")
         form_class.card_image_file = FileField("Загрузить обложку карты с компьютера")
         return form_class
@@ -295,3 +448,11 @@ class BankCardAdmin(ModelView, model=BankCard):
         if card_path:
             data["card_image_url"] = card_path
             model.card_image_url = card_path
+
+
+class RegionAdmin(ModelView, model=Region):
+    name = "Регион РФ"
+    name_plural = "Регионы РФ"
+    icon = "fa-solid fa-map-location-dot"
+    column_list = [Region.id, Region.code, Region.name]
+    column_searchable_list = [Region.name, Region.code]

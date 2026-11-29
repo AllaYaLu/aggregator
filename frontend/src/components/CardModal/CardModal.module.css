@@ -209,4 +209,25 @@
     border-radius: 10px;
     box-shadow: 0 6px 18px rgba(138, 43, 226, 0.25);
   }
+
+  
+  .promoBoxUrgent {
+    background: linear-gradient(135deg, #fff4e5 0%, #ffe0b2 100%);
+    border-left: 3px solid #f59e0b;
+    color: #92400e;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+  }
+  
+  .promoUrgentLabel {
+    display: inline-block;
+    margin-top: 4px;
+    background-color: #f59e0b;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
   

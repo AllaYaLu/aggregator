@@ -1,7 +1,36 @@
-from sqlalchemy import JSON, Boolean, Column, Date, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Column,
+    Date,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Table,
+    Text,
+)
 from sqlalchemy.orm import relationship
 
 from .database import Base
+
+card_regions = Table(
+    "card_regions",
+    Base.metadata,
+    Column("card_id", Integer, ForeignKey("bank_cards.id", ondelete="CASCADE"), primary_key=True),
+    Column("region_id", Integer, ForeignKey("regions.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+class Region(Base):
+    __tablename__ = "regions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    code = Column(String(10), unique=True, index=True, nullable=False)
+    name = Column(String(150), unique=True, index=True, nullable=False)
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.code})"
 
 
 class CardType(Base):
@@ -10,16 +39,16 @@ class CardType(Base):
     id = Column(Integer, primary_key=True, index=True)
     slug = Column(String, unique=True, index=True, nullable=False)
     name = Column(String, nullable=False)
-    icon = Column(String, nullable=True)  # Например: 🚗, ✈️, 💳
+    icon = Column(String, nullable=True)
 
 
 class CardBadge(Base):
     __tablename__ = "card_badges"
 
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, unique=True, nullable=False)  # Например: TOP, NEW, ХИТ
-    bg_color = Column(String, default="#8A2BE2", nullable=False)  # Цвет фона (HEX)
-    text_color = Column(String, default="#FFFFFF", nullable=False)  # Цвет текста (HEX)
+    name = Column(String, unique=True, nullable=False)
+    bg_color = Column(String, default="#8A2BE2", nullable=False)
+    text_color = Column(String, default="#FFFFFF", nullable=False)
 
     cards = relationship("BankCard", back_populates="badge")
 
@@ -35,35 +64,32 @@ class BankCard(Base):
     bank_name = Column(String, index=True, nullable=False)
     card_type = Column(String, index=True, nullable=False)
 
-    # Бэйдж (один главный на карту, опционально)
     badge_id = Column(Integer, ForeignKey("card_badges.id", ondelete="SET NULL"), nullable=True)
     badge = relationship("CardBadge", back_populates="cards")
 
-    # Основные и расширенные финансовые условия
     annual_fee = Column(Integer, default=0)
     cashback_percent = Column(Float, default=0.0)
-    interest_rate = Column(Float, default=0.0)  # Процент на остаток
-    grace_period = Column(Integer, default=0)  # Льготный период (дней)
-    cashback_categories = Column(String, nullable=True)  # Категории через запятую
-    description = Column(Text, nullable=True)  # Подробное описание для модального окна
+    interest_rate = Column(Float, default=0.0)
+    grace_period = Column(Integer, default=0)
+    cashback_categories = Column(String, nullable=True)
+    description = Column(Text, nullable=True)
 
-    # Временная акция
     promo_text = Column(String, nullable=True)
     promo_until = Column(Date, nullable=True)
 
-    # Динамические доп. условия: [{"label": "...", "value": "...", "is_highlighted": true}]
     extra_conditions = Column(JSON, default=list, nullable=True)
 
-    # Управление витриной
+    # Гео-доступность: "all" | "include" | "exclude"
+    availability_mode = Column(String(20), default="all", nullable=False)
+    regions = relationship("Region", secondary=card_regions)
+
     is_featured = Column(Boolean, default=True, nullable=False)
     sort_order = Column(Integer, default=100, nullable=False)
 
-    # Медиа и ссылка
     apply_url = Column(String, nullable=False)
     image_url = Column(String, nullable=True)
     card_image_url = Column(String, nullable=True)
 
-    # Виртуальные атрибуты для FileField в SQLAdmin
     image_file = None
     card_image_file = None
 
