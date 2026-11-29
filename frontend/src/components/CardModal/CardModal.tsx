@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import type { BankCard } from '../../types/card';
 import { getCategoryIcon } from '../../utils/categoryIcon';
+import { getPromoStatus } from '../../utils/promoStatus';
 import { BankLogo } from '../BankLogo/BankLogo';
 import styles from './CardModal.module.css';
+
 
 interface CardModalProps {
   card: BankCard | null;
@@ -36,10 +38,14 @@ export function CardModal({
 
   const categories = card.cashback_categories
     ? card.cashback_categories
-        .split(',')
-        .map((c) => c.trim())
-        .filter(Boolean)
+      .split(',')
+      .map((c) => c.trim())
+      .filter(Boolean)
     : [];
+
+   
+  const { isLastDay, formattedDate } = getPromoStatus(card.promo_until);  
+
 
   return (
     <div className={styles.backdrop} onClick={onClose}>
@@ -63,12 +69,16 @@ export function CardModal({
         )}
 
         {card.promo_text && (
-          <div className={styles.promoBanner}>
+          <div className={`${styles.promoBox} ${isLastDay ? styles.promoBoxUrgent : ''}`}>
             🎁 {card.promo_text}
-            {card.promo_until && (
-              <span className={styles.promoUntil}>
-                Акция действует до {new Date(card.promo_until).toLocaleDateString('ru-RU')}
-              </span>
+            {formattedDate && (
+              isLastDay ? (
+                <div>
+                  <span className={styles.promoUrgentLabel}>🔥 Последний день акции!</span>
+                </div>
+              ) : (
+                <span className={styles.promoDate}>Действует до {formattedDate}</span>
+              )
             )}
           </div>
         )}

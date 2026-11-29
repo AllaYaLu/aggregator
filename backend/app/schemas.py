@@ -3,6 +3,15 @@ from datetime import date
 from pydantic import BaseModel, Field
 
 
+class RegionResponse(BaseModel):
+    id: int
+    code: str
+    name: str
+
+    class Config:
+        from_attributes = True
+
+
 class CardTypeResponse(BaseModel):
     slug: str
     name: str
@@ -41,6 +50,7 @@ class CardBase(BaseModel):
     promo_text: str | None = None
     promo_until: date | None = None
     extra_conditions: list[ExtraConditionItem] = Field(default_factory=list)
+    availability_mode: str = Field(default="all")
     is_featured: bool = True
     sort_order: int = 100
     apply_url: str
@@ -55,6 +65,7 @@ class CardCreate(CardBase):
 class CardResponse(CardBase):
     id: int
     badge: CardBadgeResponse | None = None
+    regions: list[RegionResponse] = Field(default_factory=list)
 
     class Config:
         from_attributes = True

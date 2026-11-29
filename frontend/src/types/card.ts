@@ -1,3 +1,9 @@
+export interface RegionOption {
+  id: number;
+  code: string;
+  name: string;
+}
+
 export interface CardTypeOption {
   slug: string;
   name: string;
@@ -32,6 +38,8 @@ export interface BankCard {
   promo_text: string | null;
   promo_until: string | null;
   extra_conditions: ExtraConditionItem[];
+  availability_mode: 'all' | 'include' | 'exclude' | string;
+  regions: RegionOption[];
   is_featured: boolean;
   sort_order: number;
   apply_url: string;

@@ -1,5 +1,6 @@
 import type { BankCard } from '../../types/card';
 import { getCategoryIcon } from '../../utils/categoryIcon';
+import { getPromoStatus } from '../../utils/promoStatus';
 import { BankLogo } from '../BankLogo/BankLogo';
 import { CardCover } from '../CardCover/CardCover';
 import styles from './CardItem.module.css';
@@ -38,12 +39,14 @@ export function CardItem({
     thirdCondition = { label: 'На остаток', value: `до ${card.interest_rate}%` };
   }
 
+  const { isLastDay, formattedDate } = getPromoStatus(card.promo_until);
+
   const categories = card.cashback_categories
     ? card.cashback_categories
-        .split(',')
-        .map((c) => c.trim())
-        .filter(Boolean)
-        .slice(0, 4)
+      .split(',')
+      .map((c) => c.trim())
+      .filter(Boolean)
+      .slice(0, 4)
     : [];
 
   return (
@@ -72,12 +75,16 @@ export function CardItem({
         <h2 className={styles.title}>{card.name}</h2>
 
         {card.promo_text && (
-          <div className={styles.promoBox}>
+          <div className={`${styles.promoBox} ${isLastDay ? styles.promoBoxUrgent : ''}`}>
             🎁 {card.promo_text}
-            {card.promo_until && (
-              <span className={styles.promoDate}>
-                Действует до {new Date(card.promo_until).toLocaleDateString('ru-RU')}
-              </span>
+            {formattedDate && (
+              isLastDay ? (
+                <div>
+                  <span className={styles.promoUrgentLabel}>🔥 Последний день акции!</span>
+                </div>
+              ) : (
+                <span className={styles.promoDate}>Действует до {formattedDate}</span>
+              )
             )}
           </div>
         )}

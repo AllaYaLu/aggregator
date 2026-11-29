@@ -1,16 +1,17 @@
 from datetime import date
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqladmin import Admin
-from sqlalchemy import inspect, or_, text
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session, joinedload
 
 from . import models, schemas
-from .admin import BankCardAdmin, CardBadgeAdmin, CardTypeAdmin
+from .admin import BankCardAdmin, CardBadgeAdmin, CardTypeAdmin, RegionAdmin
 from .database import SessionLocal, engine, get_db
+from .regions_data import RUSSIAN_REGIONS
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -37,6 +38,7 @@ def ensure_schema_columns() -> None:
             "promo_text": "ALTER TABLE bank_cards ADD COLUMN promo_text VARCHAR",
             "promo_until": "ALTER TABLE bank_cards ADD COLUMN promo_until DATE",
             "extra_conditions": "ALTER TABLE bank_cards ADD COLUMN extra_conditions JSON",
+            "availability_mode": "ALTER TABLE bank_cards ADD COLUMN availability_mode VARCHAR(20) DEFAULT 'all' NOT NULL",
             "is_featured": "ALTER TABLE bank_cards ADD COLUMN is_featured BOOLEAN DEFAULT TRUE NOT NULL",
             "sort_order": "ALTER TABLE bank_cards ADD COLUMN sort_order INTEGER DEFAULT 100 NOT NULL",
         }
@@ -66,12 +68,16 @@ def seed_defaults() -> None:
         for b_name, bg, fg in default_badges:
             if not db.query(models.CardBadge).filter(models.CardBadge.name == b_name).first():
                 db.add(models.CardBadge(name=b_name, bg_color=bg, text_color=fg))
+        existing_codes = {code for (code,) in db.query(models.Region.code).all()}
+        for code, r_name in RUSSIAN_REGIONS:
+            if code not in existing_codes:
+                db.add(models.Region(code=code, name=r_name))
         db.commit()
 
 
 seed_defaults()
 
-app = FastAPI(title="Bank Cards Aggregator API", version="1.1.0")
+app = FastAPI(title="Bank Cards Aggregator API", version="1.2.0")
 
 MEDIA_ROOT = Path(__file__).resolve().parent.parent / "media"
 MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
@@ -81,6 +87,7 @@ admin = Admin(app, engine, title="НАЙДУ.ONLINE — Админка")
 admin.add_view(BankCardAdmin)
 admin.add_view(CardTypeAdmin)
 admin.add_view(CardBadgeAdmin)
+admin.add_view(RegionAdmin)
 
 app.add_middleware(
     CORSMiddleware,
@@ -91,9 +98,41 @@ app.add_middleware(
 )
 
 
+def _normalize_card(card: models.BankCard) -> models.BankCard:
+    today = date.today()
+    if card.promo_until and card.promo_until < today:
+        card.promo_text = None
+        card.promo_until = None
+    if card.extra_conditions is None:
+        card.extra_conditions = []
+    return card
+
+
+def _is_available_in_region(card: models.BankCard, region_id: int | None) -> bool:
+    if region_id is None or card.availability_mode == "all":
+        return True
+    region_ids = {r.id for r in card.regions}
+    if card.availability_mode == "include":
+        return region_id in region_ids
+    if card.availability_mode == "exclude":
+        return region_id not in region_ids
+    return True
+
+
 @app.get("/health", tags=["System"])
 def health_check():
     return {"status": "ok"}
+
+
+@app.get("/api/regions", response_model=list[schemas.RegionResponse], tags=["Cards"])
+def get_regions(db: Session = Depends(get_db)):
+    return db.query(models.Region).order_by(models.Region.id.asc()).all()
+
+
+@app.get("/api/banks", response_model=list[str], tags=["Cards"])
+def get_banks(db: Session = Depends(get_db)):
+    rows = db.query(models.BankCard.bank_name).distinct().all()
+    return sorted({name.strip() for (name,) in rows if name and name.strip()})
 
 
 @app.get("/api/card-types", response_model=list[schemas.CardTypeResponse], tags=["Cards"])
@@ -102,8 +141,8 @@ def get_card_types(db: Session = Depends(get_db)):
     result = {
         t.slug: schemas.CardTypeResponse(slug=t.slug, name=t.name, icon=t.icon) for t in db_types
     }
-    used_slugs = [row[0] for row in db.query(models.BankCard.card_type).distinct().all()]
-    for slug in used_slugs:
+    used_rows = db.query(models.BankCard.card_type).distinct().all()
+    for (slug,) in used_rows:
         if slug and slug not in result:
             result[slug] = schemas.CardTypeResponse(slug=slug, name=slug, icon=None)
     return list(result.values())
@@ -128,46 +167,70 @@ def get_cashback_categories(db: Session = Depends(get_db)):
 @app.get("/api/cards", response_model=list[schemas.CardResponse], tags=["Cards"])
 def get_cards(
     card_type: str | None = Query(None, description="Фильтр по типу карты"),
+    bank_name: str | None = Query(None, description="Фильтр по банку"),
     free_only: bool = Query(False, description="Только с бесплатным обслуживанием"),
     min_cashback: float | None = Query(None, ge=0, description="Минимальный процент кэшбэка"),
+    min_grace: int | None = Query(None, ge=0, description="Минимальный льготный период (дней)"),
+    min_interest: float | None = Query(None, ge=0, description="Минимальный процент на остаток"),
     category: str | None = Query(None, description="Фильтр по категории кэшбэка"),
     search: str | None = Query(None, description="Поиск по банку, названию или категории"),
+    region_id: int | None = Query(None, description="ID региона пользователя"),
     featured_only: bool = Query(False, description="Только избранные для главной страницы"),
     db: Session = Depends(get_db),
 ):
-    query = db.query(models.BankCard).options(joinedload(models.BankCard.badge))
+    query = db.query(models.BankCard).options(
+        joinedload(models.BankCard.badge),
+        joinedload(models.BankCard.regions),
+    )
 
     if card_type:
         query = query.filter(models.BankCard.card_type == card_type)
+    if bank_name:
+        query = query.filter(models.BankCard.bank_name == bank_name)
     if free_only:
         query = query.filter(models.BankCard.annual_fee == 0)
     if min_cashback is not None:
         query = query.filter(models.BankCard.cashback_percent >= min_cashback)
-    if category:
-        query = query.filter(models.BankCard.cashback_categories.ilike(f"%{category.strip()}%"))
-    if search:
-        term = f"%{search.strip()}%"
-        query = query.filter(
-            or_(
-                models.BankCard.name.ilike(term),
-                models.BankCard.bank_name.ilike(term),
-                models.BankCard.cashback_categories.ilike(term),
-            )
-        )
+    if min_grace is not None:
+        query = query.filter(models.BankCard.grace_period >= min_grace)
+    if min_interest is not None:
+        query = query.filter(models.BankCard.interest_rate >= min_interest)
     if featured_only:
         query = query.filter(models.BankCard.is_featured.is_(True))
 
     cards = query.order_by(models.BankCard.sort_order.asc(), models.BankCard.id.desc()).all()
 
-    today = date.today()
-    for card in cards:
-        if card.promo_until and card.promo_until < today:
-            card.promo_text = None
-            card.promo_until = None
-        if card.extra_conditions is None:
-            card.extra_conditions = []
+    search_lower = search.strip().lower() if search and search.strip() else None
+    category_lower = category.strip().lower() if category and category.strip() else None
 
-    return cards
+    result = []
+    for card in cards:
+        if not _is_available_in_region(card, region_id):
+            continue
+        if category_lower:
+            cats = (card.cashback_categories or "").lower()
+            if category_lower not in cats:
+                continue
+        if search_lower:
+            haystack = f"{card.name} {card.bank_name} {card.cashback_categories or ''}".lower()
+            if search_lower not in haystack:
+                continue
+        result.append(_normalize_card(card))
+
+    return result
+
+
+@app.get("/api/cards/{card_id}", response_model=schemas.CardResponse, tags=["Cards"])
+def get_card_by_id(card_id: int, db: Session = Depends(get_db)):
+    card = (
+        db.query(models.BankCard)
+        .options(joinedload(models.BankCard.badge), joinedload(models.BankCard.regions))
+        .filter(models.BankCard.id == card_id)
+        .first()
+    )
+    if not card:
+        raise HTTPException(status_code=404, detail="Карта не найдена")
+    return _normalize_card(card)
 
 
 @app.post("/api/cards", response_model=schemas.CardResponse, status_code=201, tags=["Cards"])

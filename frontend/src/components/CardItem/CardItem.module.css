@@ -165,103 +165,23 @@
     box-shadow: 0 8px 20px rgba(138, 43, 226, 0.32);
   }
   
-
-/* .card {
-    background: #ffffff;
-    border: 1px solid #e0d5ff;
-    border-radius: 16px;
-    padding: 24px;
-    box-shadow: 0 4px 12px rgba(138, 43, 226, 0.03);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+  .promoBoxUrgent {
+    background: linear-gradient(135deg, #fff4e5 0%, #ffe0b2 100%);
+    border-left: 3px solid #f59e0b;
+    color: #92400e;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
   }
   
-  .card:hover {
-    border-color: #8A2BE2;
-    transform: translateY(-4px);
-    box-shadow: 0 10px 25px rgba(138, 43, 226, 0.08);
-  }
-  
-  .header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-  }
-  
-  .bankInfo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  
-  .bankName {
-    font-size: 14px;
-    font-weight: 800;
-    color: #6c757d;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-  
-  .typeBadge {
+  .promoUrgentLabel {
+    display: inline-block;
+    margin-top: 4px;
+    background-color: #f59e0b;
+    color: #ffffff;
     font-size: 11px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 20px;
-    background-color: #f1e6ff;
-    color: #8A2BE2;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
     text-transform: uppercase;
+    letter-spacing: 0.4px;
   }
   
-  .title {
-    font-size: 20px;
-    font-weight: 800;
-    margin: 0 0 15px 0;
-    color: #111111;
-  }
-  
-  .featuresList {
-    margin-bottom: 20px;
-  }
-  
-  .featureItem {
-    display: flex;
-    justify-content: space-between;
-    padding: 8px 0;
-    border-bottom: 1px dashed #e9ecef;
-    font-size: 15px;
-    color: #555555;
-  }
-  
-  .featureValue {
-    font-weight: 800;
-    color: #2b2b2b;
-  }
-  
-  .btnCta {
-    display: block;
-    width: 100%;
-    background: linear-gradient(135deg, #8A2BE2 0%, #4a0e80 100%);
-    color: #ffffff !important;
-    text-align: center;
-    padding: 12px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 15px;
-    border: none;
-    cursor: pointer;
-    box-shadow: 0 6px 15px rgba(138, 43, 226, 0.2);
-    transition: transform 0.1s ease, box-shadow 0.2s ease;
-  }
-  
-  .btnCta:hover {
-    box-shadow: 0 8px 20px rgba(138, 43, 226, 0.3);
-  }
-  
-  .btnCta:active {
-    transform: translateY(0);
-  }
-   */
