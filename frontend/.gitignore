@@ -46,3 +46,5 @@ build/
 
 media/
 backend/media/
+
+*.mmdb
