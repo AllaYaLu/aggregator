@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -5,6 +7,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.database import Base, get_db
 from app.main import app
+from app.models import Region
 
 # Создаем изолированную тестовую БД в оперативной памяти
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
@@ -78,3 +81,35 @@ def test_create_and_filter_cards():
     high_cashback = client.get("/api/cards?min_cashback=8").json()
     assert len(high_cashback) == 1
     assert high_cashback[0]["card_type"] == "credit"
+
+
+def test_detect_region():
+    # Засеиваем тестовые регионы в изолированную БД в памяти
+    db = TestingSessionLocal()
+    if not db.query(Region).filter(Region.code == "77").first():
+        db.add(Region(code="77", name="Москва"))
+    if not db.query(Region).filter(Region.code == "78").first():
+        db.add(Region(code="78", name="Санкт-Петербург"))
+    db.commit()
+    db.close()
+
+    # 1. Без X-Real-IP возвращается Москва (77) и detected=False
+    res_default = client.get("/api/detect-region")
+    assert res_default.status_code == 200
+    assert res_default.json()["code"] == "77"
+    assert res_default.json()["detected"] is False
+
+    # 2. С заголовком X-Real-IP возвращается регион из GeoIP (78 — СПб)
+    with patch("app.main.detect_region_code_by_ip", return_value="78") as mock_detect:
+        res_spb = client.get("/api/detect-region", headers={"X-Real-IP": "95.161.221.1"})
+        assert res_spb.status_code == 200
+        assert res_spb.json()["code"] == "78"
+        assert res_spb.json()["name"] == "Санкт-Петербург"
+        assert res_spb.json()["detected"] is True
+        mock_detect.assert_called_once_with("95.161.221.1")
+
+    # 3. Если код региона не найден в БД, срабатывает фоллбэк на Москву (77)
+    with patch("app.main.detect_region_code_by_ip", return_value="999"):
+        res_fallback = client.get("/api/detect-region", headers={"X-Real-IP": "8.8.8.8"})
+        assert res_fallback.status_code == 200
+        assert res_fallback.json()["code"] == "77"

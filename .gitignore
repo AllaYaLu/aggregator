@@ -22,3 +22,5 @@ media/
 backend/media/
 
 git checkout -- backend/cards.db
+
+*.mmdb

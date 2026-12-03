@@ -1,12 +1,14 @@
 from datetime import date
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqladmin import Admin
 from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session, joinedload
+
+from app.geoip import detect_region_code_by_ip
 
 from . import models, schemas
 from .admin import BankCardAdmin, CardBadgeAdmin, CardTypeAdmin, RegionAdmin
@@ -14,7 +16,6 @@ from .database import SessionLocal, engine, get_db
 from .regions_data import RUSSIAN_REGIONS
 
 models.Base.metadata.create_all(bind=engine)
-
 
 def ensure_schema_columns() -> None:
     inspector = inspect(engine)
@@ -241,3 +242,20 @@ def create_card(card: schemas.CardCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(db_card)
     return db_card
+
+
+@app.get("/api/detect-region")
+def detect_region(request: Request, db: Session = Depends(get_db)):
+    client_ip = request.headers.get("X-Real-IP") or (request.client.host if request.client else None)
+    region_code = detect_region_code_by_ip(client_ip)
+    
+    region = db.query(models.Region).filter(models.Region.code == region_code).first()
+    if not region:
+        region = db.query(models.Region).filter(models.Region.code == "77").first()
+        
+    return {
+        "id": region.id,
+        "code": region.code,
+        "name": region.name,
+        "detected": client_ip not in (None, "127.0.0.1", "localhost", "::1", "testclient")
+    }
