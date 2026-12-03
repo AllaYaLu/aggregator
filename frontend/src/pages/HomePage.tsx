@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CardItem } from '../components/CardItem/CardItem';
 import { CardModal } from '../components/CardModal/CardModal';
+import { CardAssistant } from '../components/CardAssistant/CardAssistant';
 import { FiltersPanel } from '../components/FiltersPanel/FiltersPanel';
 import { API_URL, useAppContext } from '../context/AppContext';
 import type { BankCard } from '../types/card';
@@ -29,6 +30,8 @@ export function HomePage() {
   const [minCashback, setMinCashback] = useState<string>('');
 
   const [selectedCard, setSelectedCard] = useState<BankCard | null>(null);
+  const [allCards, setAllCards] = useState<BankCard[]>([]);
+  const [isAssistantOpen, setIsAssistantOpen] = useState<boolean>(true);
 
   useEffect(() => {
     const fetchFeatured = async () => {
@@ -57,6 +60,18 @@ export function HomePage() {
     fetchFeatured();
   }, [selectedRegionId, search, cardType, selectedCategory, freeOnly, minCashback]);
 
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (selectedRegionId !== null) params.append('region_id', String(selectedRegionId));
+
+    fetch(`${API_URL}/api/cards?${params.toString()}`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setAllCards(data))
+      .catch(() => setAllCards([]));
+  }, [selectedRegionId]);
+
+
   const handleResetFilters = () => {
     setSearch('');
     setCardType('');
@@ -67,6 +82,34 @@ export function HomePage() {
 
   return (
     <main className="main-container">
+      {isAssistantOpen ? (
+        <CardAssistant
+          cards={allCards.length > 0 ? allCards : cards}
+          onOpenCard={setSelectedCard}
+          onClose={() => setIsAssistantOpen(false)}
+        />
+      ) : (
+        <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'flex-end' }}>
+          <button
+            type="button"
+            onClick={() => setIsAssistantOpen(true)}
+            style={{
+              background: '#f3e8ff',
+              color: '#6b1fb1',
+              border: '1px solid rgba(138, 43, 226, 0.25)',
+              padding: '8px 16px',
+              borderRadius: '10px',
+              fontFamily: 'Manrope, sans-serif',
+              fontSize: '13px',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            ✨ Открыть помощник по подбору карты
+          </button>
+        </div>
+      )}
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
         <h1 style={{ margin: 0 }}>Популярные банковские карты</h1>
         <Link
