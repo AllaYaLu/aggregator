@@ -1,192 +1,339 @@
 .headerRow {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-  
-  .hintBanner {
-    background: #f8f2ff;
-    border: 1px solid #e0d5ff;
-    border-radius: 12px;
-    padding: 12px 18px;
-    margin-bottom: 20px;
-    font-size: 14px;
-    color: #4a0e80;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  
-  .hintLink {
-    color: #8A2BE2;
-    font-weight: 700;
-    text-decoration: none;
-  }
-  
-  .hintLink:hover {
-    text-decoration: underline;
-  }
-  
-  .clearBtn {
-    background: #ffffff;
-    border: 1px solid #e0d5ff;
-    color: #8A2BE2;
-    padding: 8px 16px;
-    border-radius: 10px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  
-  .tableWrapper {
-    overflow-x: auto;
-    background: #ffffff;
-    border: 1px solid #e0d5ff;
-    border-radius: 16px;
-    box-shadow: 0 4px 16px rgba(138, 43, 226, 0.04);
-    width: fit-content;
-    max-width: 100%;
-  }
-  
-  .table {
-    border-collapse: collapse;
-    table-layout: fixed;
-  }
-  
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.hintBanner {
+  background: linear-gradient(135deg, #f8f2ff 0%, #f1e6ff 100%);
+  border: 1px solid #d5b8ff;
+  border-radius: 14px;
+  padding: 14px 20px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #4a0e80;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hintLink {
+  color: #8A2BE2;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hintLink:hover {
+  text-decoration: underline;
+}
+
+.clearBtn {
+  background: #ffffff;
+  border: 1px solid #e0d5ff;
+  color: #8A2BE2;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.clearBtn:hover {
+  background: #f8f2ff;
+  border-color: #8A2BE2;
+}
+
+/* Растягиваем блок сравнения на всю ширину контейнера */
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid #e0d5ff;
+  border-radius: 20px;
+  box-shadow: 0 8px 28px rgba(74, 14, 128, 0.06);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table th,
+.table td {
+  padding: 18px 24px;
+  border-bottom: 1px solid #f0e6ff;
+  border-right: 1px solid #f0e6ff;
+  text-align: left;
+  vertical-align: middle;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: #1f2937;
+}
+
+.table th:last-child,
+.table td:last-child {
+  border-right: none;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Левая колонка параметров фиксирована, остальные делят ширину поровну */
+.paramCol,
+.paramCell {
+  width: 240px;
+  background: #faf9ff;
+  font-weight: 700;
+  color: #4a5568;
+}
+
+.paramCol {
+  color: #6b7280;
+  vertical-align: top !important;
+  padding-top: 22px !important;
+}
+
+.cardCol,
+.addCardCol {
+  width: auto;
+  vertical-align: top !important;
+}
+
+.addCardCol {
+  background: #fcfbff;
+  vertical-align: middle !important;
+}
+
+/* Карточка-заглушка по высоте и ширине гармонирует с заполненной картой */
+.addCardSlot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  min-height: 168px;
+  padding: 24px 20px;
+  border: 2px dashed #d5b8ff;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #8A2BE2;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+
+.addCardSlot:hover {
+  background: #f8f2ff;
+  border-color: #8A2BE2;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(138, 43, 226, 0.1);
+}
+
+.addPlusIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f1e6ff;
+  color: #8A2BE2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.cardHead {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 32px;
+}
+
+.removeBtn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: #f4f6fa;
+  border: none;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  color: #6c757d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.removeBtn:hover {
+  background: #ffe5e5;
+  color: #c0392b;
+}
+
+.bank {
+  font-size: 12px;
+  font-weight: 800;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cardLink {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: #111111;
+  text-decoration: none;
+  line-height: 1.25;
+}
+
+.cardLink:hover {
+  color: #8A2BE2;
+}
+
+.ctaBtn {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  background: linear-gradient(135deg, #8A2BE2 0%, #4a0e80 100%);
+  color: #ffffff !important;
+  text-decoration: none;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 8px;
+  box-shadow: 0 4px 12px rgba(138, 43, 226, 0.22);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.ctaBtn:hover {
+  opacity: 0.94;
+  transform: translateY(-1px);
+}
+
+.condList {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Планшеты и узкие десктопы */
+@media (max-width: 768px) {
   .table th,
   .table td {
-    padding: 16px;
-    border-bottom: 1px solid #f0e6ff;
-    border-right: 1px solid #f0e6ff;
-    text-align: left;
-    vertical-align: top;
-    font-size: 14px;
+    padding: 14px 16px;
+    font-size: 13.5px;
   }
-  
-  .paramCol {
-    width: 210px;
-    min-width: 210px;
-    background: #faf9ff;
-    color: #6c757d;
-    font-weight: 700;
-  }
-  
-  .paramCell {
-    width: 210px;
-    min-width: 210px;
-    background: #faf9ff;
-    font-weight: 700;
-    color: #4a5568;
-  }
-  
-  .cardCol {
-    width: 270px;
-    min-width: 270px;
-    max-width: 270px;
-  }
-  
-  .addCardCol {
-    width: 250px;
-    min-width: 250px;
-    background: #fcfbff;
-    vertical-align: middle !important;
-  }
-  
-  .addCardSlot {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 10px;
-    padding: 20px 14px;
-    border: 2px dashed #d5b8ff;
-    border-radius: 14px;
-    color: #8A2BE2;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 14px;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
-  }
-  
-  .addCardSlot:hover {
-    background: #f8f2ff;
-    border-color: #8A2BE2;
-  }
-  
-  .addPlusIcon {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: #f1e6ff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-  }
-  
-  .cardHead {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  
-  .removeBtn {
-    position: absolute;
-    top: 0;
-    right: 0;
-    background: #f4f6fa;
-    border: none;
-    border-radius: 50%;
-    width: 26px;
-    height: 26px;
-    cursor: pointer;
-    color: #6c757d;
-  }
-  
-  .removeBtn:hover {
-    background: #ffe5e5;
-    color: #c0392b;
-  }
-  
-  .bank {
-    font-size: 12px;
-    font-weight: 800;
-    color: #6c757d;
-    text-transform: uppercase;
-  }
-  
-  .cardLink {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 16px;
-    font-weight: 800;
-    color: #111111;
-    text-decoration: none;
-  }
-  
-  .cardLink:hover {
-    color: #8A2BE2;
-  }
-  
-  .ctaBtn {
-    display: inline-block;
-    text-align: center;
-    background: linear-gradient(135deg, #8A2BE2 0%, #4a0e80 100%);
-    color: #ffffff !important;
-    text-decoration: none;
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 700;
-    margin-top: 4px;
-  }
-  
-  .condList {
-    margin: 0;
-    padding-left: 16px;
-  }
-  
 
+  .paramCol,
+  .paramCell {
+    width: 180px;
+  }
+
+  .cardLink {
+    font-size: 16px;
+  }
+}
+
+/* Мобильные экраны 360px - 480px */
+@media (max-width: 480px) {
+  .headerRow {
+    margin-bottom: 12px;
+  }
+
+  .clearBtn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .hintBanner {
+    padding: 12px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+  }
+
+  .tableWrapper {
+    border-radius: 14px;
+  }
+
+  /* Включаем удобный горизонтальный скролл карточек с фиксацией левой колонки */
+  .table {
+    table-layout: auto;
+    min-width: 520px;
+  }
+
+  .table th,
+  .table td {
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .paramCol,
+  .paramCell {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: 125px;
+    min-width: 125px;
+    max-width: 125px;
+    font-size: 12px;
+    box-shadow: 2px 0 6px rgba(74, 14, 128, 0.05);
+  }
+
+  .cardCol,
+  .addCardCol {
+    min-width: 195px;
+    width: 195px;
+  }
+
+  .cardHead {
+    padding-right: 26px;
+  }
+
+  .removeBtn {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .cardLink {
+    font-size: 15px;
+  }
+
+  .ctaBtn {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .addCardSlot {
+    min-height: 145px;
+    padding: 16px 12px;
+    font-size: 13px;
+  }
+
+  .addPlusIcon {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+}

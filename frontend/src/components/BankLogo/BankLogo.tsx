@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import styles from './BankLogo.module.css';
 
 interface BankLogoProps {
@@ -7,11 +7,8 @@ interface BankLogoProps {
 }
 
 export function BankLogo({ imageUrl, bankName }: BankLogoProps) {
-  const [imgError, setImgError] = useState<boolean>(false);
-
-  useEffect(() => {
-    setImgError(false);
-  }, [imageUrl]);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const imgError = Boolean(imageUrl && failedUrl === imageUrl);
 
   return (
     <div className={styles.container}>
@@ -20,7 +17,7 @@ export function BankLogo({ imageUrl, bankName }: BankLogoProps) {
           src={imageUrl}
           alt={bankName}
           className={styles.image}
-          onError={() => setImgError(true)}
+          onError={() => setFailedUrl(imageUrl ?? null)}
         />
       ) : (
         <div className={styles.placeholder}>

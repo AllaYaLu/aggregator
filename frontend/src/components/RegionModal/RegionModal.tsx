@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { RegionOption } from '../../types/card';
 import styles from './RegionModal.module.css';
 
@@ -21,15 +21,19 @@ export function RegionModal({
 }: RegionModalProps) {
   const [query, setQuery] = useState<string>('');
 
+  const handleClose = useCallback(() => {
+    setQuery('');
+    onClose();
+  }, [onClose]);
+
   useEffect(() => {
     if (!isOpen) return;
-    setQuery('');
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
+  }, [isOpen, handleClose]);
 
   const popularRegions = useMemo(
     () => regions.filter((r) => POPULAR_CODES.includes(r.code)),
@@ -48,15 +52,20 @@ export function RegionModal({
 
   const handleChoose = (id: number | null) => {
     onSelect(id);
-    onClose();
+    handleClose();
   };
 
   return (
-    <div className={styles.backdrop} onClick={onClose}>
+    <div className={styles.backdrop} onClick={handleClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
           <h2 className={styles.title}>Выберите ваш регион</h2>
-          <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Закрыть">
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={handleClose}
+            aria-label="Закрыть"
+          >
             ✕
           </button>
         </div>

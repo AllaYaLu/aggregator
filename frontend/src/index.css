@@ -3,11 +3,17 @@
 }
 
 body {
-  font-family: 'Manrope', 'Montserrat', sans-serif;
-  background-color: #f4f6fa;
+  margin: 0;
+  min-width: 33.5vw;
+  min-height: 100vh;
+  display: block; /* убрать display: flex от шаблона Vite */
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
   margin: 0;
   padding: 0;
-  color: #1a1a1a;
 }
 
 .main-container {
