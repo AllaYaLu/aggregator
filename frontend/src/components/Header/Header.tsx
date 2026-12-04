@@ -81,23 +81,17 @@ export function Header() {
             </Link>
 
             <div className={styles.regionBox}>
-              <button
-                type="button"
-                className={styles.regionWrapper}
-                onClick={() => setIsRegionModalOpen(true)}
-                title="Нажмите, чтобы выбрать регион"
-                style={{
-                  cursor: 'pointer',
-                  fontFamily: 'Manrope, sans-serif',
-                  fontSize: '13px',
-                  fontWeight: 700,
-                  color: '#4a0e80',
-                }}
-              >
-                <span>📍</span>
-                <span>{currentRegionName}</span>
-                <span style={{ fontSize: '10px', opacity: 0.7 }}>▼</span>
-              </button>
+            <button
+              type="button"
+              className={styles.regionWrapper}
+              onClick={() => setIsRegionModalOpen(true)}
+              title="Нажмите, чтобы выбрать регион"
+            >
+              <span>📍</span>
+              <span className={styles.regionName}>{currentRegionName}</span>
+              <span className={styles.regionArrow}>▼</span>
+            </button>
+
 
               {showRegionPopover && detectedRegionName && (
                 <div className={styles.regionPopover} role="dialog" aria-label="Подтверждение региона">

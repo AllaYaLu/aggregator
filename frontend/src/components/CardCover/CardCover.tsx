@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { CardBadge } from '../../types/card';
 import styles from './CardCover.module.css';
 
@@ -23,11 +23,9 @@ export function CardCover({
   onToggleFavorite,
   onToggleCompare,
 }: CardCoverProps) {
-  const [imgError, setImgError] = useState<boolean>(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const imgError = Boolean(cardImageUrl && failedUrl === cardImageUrl);
 
-  useEffect(() => {
-    setImgError(false);
-  }, [cardImageUrl]);
 
   return (
     <div className={styles.container}>
@@ -66,7 +64,7 @@ export function CardCover({
           src={cardImageUrl}
           alt={`${bankName} — ${cardName}`}
           className={styles.image}
-          onError={() => setImgError(true)}
+          onError={() => setFailedUrl(cardImageUrl ?? null)}
         />
       ) : (
         <div className={styles.placeholder}>

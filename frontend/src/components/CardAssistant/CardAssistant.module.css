@@ -32,12 +32,14 @@
   font-size: 20px;
   font-weight: 800;
   color: #1f2937;
+  line-height: 1.25;
 }
 
 .controls {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
 }
 
 .stepIndicator {
@@ -55,6 +57,7 @@
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 8px;
+  line-height: 1;
 }
 
 .closeBtn:hover {
@@ -139,7 +142,7 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  padding: 4px 0;
+  padding: 6px 0;
 }
 
 .backBtn:hover {
@@ -162,12 +165,14 @@
   border-radius: 16px;
   padding: 16px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+  min-width: 0;
 }
 
 .resultHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
@@ -194,6 +199,7 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
+  min-width: 0;
 }
 
 .bankName {
@@ -206,6 +212,7 @@
   font-size: 15px;
   font-weight: 800;
   color: #111827;
+  word-break: break-word;
 }
 
 .reasonsList {
@@ -259,6 +266,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
+  white-space: nowrap;
 }
 
 .compareBtn:hover {
@@ -282,7 +290,7 @@
   background: transparent;
   border: 1px solid rgba(138, 43, 226, 0.3);
   color: #6b1fb1;
-  padding: 7px 14px;
+  padding: 8px 14px;
   border-radius: 8px;
   font-family: 'Manrope', sans-serif;
   font-size: 13px;
@@ -298,4 +306,94 @@
   font-size: 14px;
   color: #4b5563;
   margin: 12px 0;
+}
+
+/* Мобильные экраны 360px - 480px */
+@media (max-width: 480px) {
+  .assistantBox {
+    padding: 16px 14px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+  }
+
+  .topBar {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+
+  .title {
+    font-size: 17px;
+  }
+
+  .controls {
+    gap: 6px;
+  }
+
+  .stepIndicator {
+    font-size: 12px;
+  }
+
+  .progressTrack {
+    margin-bottom: 14px;
+  }
+
+  .question {
+    font-size: 14.5px;
+    margin-bottom: 10px;
+  }
+
+  .optionsGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .optionCard {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+  }
+
+  .optionIcon {
+    font-size: 22px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .optionTitle {
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  .optionDesc {
+    font-size: 12px;
+  }
+
+  .resultsGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .resultCard {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .resultActions {
+    flex-direction: column;
+  }
+
+  .detailsBtn,
+  .compareBtn,
+  .restartBtn {
+    width: 100%;
+    text-align: center;
+    padding: 10px 12px;
+  }
 }
