@@ -1,6 +1,16 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { CardTypeOption, RegionOption } from '../types/card';
+import { useAuth } from './AuthContext';
 
 export const API_URL = import.meta.env.VITE_API_URL ?? '';
 
@@ -31,8 +41,11 @@ function loadNumberArray(key: string): number[] {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const { user, token, openAuthModal } = useAuth();
+  const syncedUserIdRef = useRef<number | null>(null);
+
   const [regions, setRegions] = useState<RegionOption[]>([]);
-  const [selectedRegionId, setSelectedRegionId] = useState<number | null>(() => {
+  const [selectedRegionId, setSelectedRegionIdState] = useState<number | null>(() => {
     const saved = localStorage.getItem('naidu_region_id');
     return saved ? Number(saved) : null;
   });
@@ -64,6 +77,80 @@ export function AppProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('naidu_compare', JSON.stringify(compareIds));
   }, [compareIds]);
 
+  // Синхронизация региона и избранного при входе/выходе пользователя
+  useEffect(() => {
+    if (!user || !token) {
+      if (syncedUserIdRef.current !== null) {
+        // Пользователь вышел из аккаунта — очищаем избранное текущей сессии
+        syncedUserIdRef.current = null;
+        setFavoriteIds([]);
+        setCompareIds([]);
+      }
+      return;
+    }
+
+    if (syncedUserIdRef.current === user.id) return;
+    syncedUserIdRef.current = user.id;
+
+    // 1. Синхронизация региона: приоритет у сохранённого в профиле домашнего региона
+    if (user.preferred_region_id !== null) {
+      setSelectedRegionIdState(user.preferred_region_id);
+    } else {
+      const localRegionRaw = localStorage.getItem('naidu_region_id');
+      const localRegionId = localRegionRaw ? Number(localRegionRaw) : null;
+      if (localRegionId !== null) {
+        fetch(`${API_URL}/api/auth/me`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ preferred_region_id: localRegionId }),
+        }).catch(() => { });
+      }
+    }
+
+       // 2. Синхронизация избранного: объединяем локальное и серверное
+       const localFavs = loadNumberArray('naidu_favorites');
+       const serverFavs = user.favorite_card_ids ?? [];
+       const mergedFavs = Array.from(new Set([...serverFavs, ...localFavs]));
+       setFavoriteIds(mergedFavs);
+   
+       if (mergedFavs.length !== serverFavs.length) {
+         fetch(`${API_URL}/api/auth/me/favorites/sync`, {
+           method: 'POST',
+           headers: {
+             'Content-Type': 'application/json',
+             Authorization: `Bearer ${token}`,
+           },
+           body: JSON.stringify(mergedFavs),
+         }).catch(() => {});
+       }
+   
+       // 3. Синхронизация сравнения: объединяем локальное и серверное (максимум 4 карты)
+       const localCompare = loadNumberArray('naidu_compare');
+       const serverCompare = user.compare_card_ids ?? [];
+       const mergedCompare = Array.from(
+         new Set([...serverCompare, ...localCompare])
+       ).slice(0, 4);
+       setCompareIds(mergedCompare);
+   
+       if (
+         mergedCompare.length !== serverCompare.length ||
+         mergedCompare.some((id, idx) => id !== serverCompare[idx])
+       ) {
+         fetch(`${API_URL}/api/auth/me/compare/sync`, {
+           method: 'POST',
+           headers: {
+             'Content-Type': 'application/json',
+             Authorization: `Bearer ${token}`,
+           },
+           body: JSON.stringify(mergedCompare),
+         }).catch(() => {});
+       }
+     }, [user, token]);
+   
+
   useEffect(() => {
     const loadDictionaries = async () => {
       try {
@@ -88,6 +175,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     loadDictionaries();
   }, []);
 
+
+
+
+
   const cardTypeLabels = useMemo(() => {
     const map: Record<string, string> = {};
     for (const item of cardTypes) {
@@ -96,19 +187,103 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return map;
   }, [cardTypes]);
 
-  const toggleFavorite = (id: number) => {
-    setFavoriteIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
+  const setSelectedRegionId = useCallback(
+    (id: number | null) => {
+      setSelectedRegionIdState(id);
+      if (token) {
+        fetch(`${API_URL}/api/auth/me`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ preferred_region_id: id }),
+        }).catch(() => { });
+      }
+    },
+    [token]
+  );
 
-  const toggleCompare = (id: number) => {
-    setCompareIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
+  const toggleFavorite = useCallback(
+    (id: number) => {
+      setFavoriteIds((prev) => {
+        const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
+        if (token) {
+          fetch(`${API_URL}/api/auth/me/favorites/sync`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(next),
+          }).catch(() => { });
+        }
+        return next;
+      });
+    },
+    [token]
+  );
 
-  const clearCompare = () => setCompareIds([]);
+  const maxCompare = user ? 4 : 2;
+
+  const toggleCompare = useCallback(
+    (id: number) => {
+      setCompareIds((prev) => {
+        if (prev.includes(id)) {
+          const next = prev.filter((item) => item !== id);
+          if (token) {
+            fetch(`${API_URL}/api/auth/me/compare/sync`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+              },
+              body: JSON.stringify(next),
+            }).catch(() => {});
+          }
+          return next;
+        }
+  
+        if (prev.length >= maxCompare) {
+          if (!user) {
+            openAuthModal('register');
+          } else {
+            alert('Можно сравнивать максимум 4 карты одновременно.');
+          }
+          return prev;
+        }
+  
+        const next = [...prev, id];
+        if (token) {
+          fetch(`${API_URL}/api/auth/me/compare/sync`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(next),
+          }).catch(() => {});
+        }
+        return next;
+      });
+    },
+    [maxCompare, openAuthModal, token, user]
+  );
+  
+  const clearCompare = useCallback(() => {
+    setCompareIds([]);
+    if (token) {
+      fetch(`${API_URL}/api/auth/me/compare/sync`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify([]),
+      }).catch(() => {});
+    }
+  }, [token]);
+
 
   return (
     <AppContext.Provider
