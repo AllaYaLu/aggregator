@@ -10,12 +10,21 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.geoip import detect_region_code_by_ip
 
-from . import auth_routes, models, schemas
-from .admin import BankCardAdmin, CardBadgeAdmin, CardTypeAdmin, RegionAdmin, UserAdmin
+from . import auth_routes, blog_routes, models, schemas
+from .admin import (
+    ArticleAdmin,
+    BankCardAdmin,
+    CardBadgeAdmin,
+    CardTypeAdmin,
+    CommentAdmin,
+    RegionAdmin,
+    UserAdmin,
+)
 from .database import SessionLocal, engine, get_db
 from .regions_data import RUSSIAN_REGIONS
 
 models.Base.metadata.create_all(bind=engine)
+
 
 def ensure_schema_columns() -> None:
     inspector = inspect(engine)
@@ -90,6 +99,8 @@ admin.add_view(CardTypeAdmin)
 admin.add_view(CardBadgeAdmin)
 admin.add_view(RegionAdmin)
 admin.add_view(UserAdmin)
+admin.add_view(ArticleAdmin)
+admin.add_view(CommentAdmin)
 
 app.add_middleware(
     CORSMiddleware,
@@ -100,6 +111,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_routes.router)
+app.include_router(blog_routes.router)
 
 
 def _normalize_card(card: models.BankCard) -> models.BankCard:

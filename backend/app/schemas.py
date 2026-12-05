@@ -114,3 +114,69 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+    
+    
+class AuthorShort(BaseModel):
+    id: int
+    full_name: str
+    bio: str | None = None
+    avatar_url: str | None = None
+
+    class Config:
+        from_attributes = True
+
+
+class CommentCreate(BaseModel):
+    content: str = Field(..., min_length=1, max_length=2000)
+
+
+class CommentResponse(BaseModel):
+    id: int
+    content: str
+    article_id: int
+    author: AuthorShort
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ArticleCreate(BaseModel):
+    title: str = Field(..., min_length=3, max_length=250)
+    excerpt: str | None = Field(default=None, max_length=500)
+    content: str = Field(..., min_length=1)
+    cover_url: str | None = None
+    category: str = Field(default="Обзоры карт", max_length=80)
+    is_published: bool = False
+
+
+class ArticleUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=3, max_length=250)
+    excerpt: str | None = Field(default=None, max_length=500)
+    content: str | None = Field(default=None, min_length=1)
+    cover_url: str | None = None
+    category: str | None = Field(default=None, max_length=80)
+    is_published: bool | None = None
+
+
+class ArticleListItem(BaseModel):
+    id: int
+    title: str
+    slug: str
+    excerpt: str | None = None
+    cover_url: str | None = None
+    category: str
+    is_published: bool
+    views_count: int
+    comments_count: int = 0
+    author: AuthorShort
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ArticleDetail(ArticleListItem):
+    content: str
+    comments: list[CommentResponse] = Field(default_factory=list)
