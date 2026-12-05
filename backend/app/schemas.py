@@ -1,6 +1,6 @@
-from datetime import date
+from datetime import date, datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 
 class RegionResponse(BaseModel):
@@ -69,3 +69,48 @@ class CardResponse(CardBase):
 
     class Config:
         from_attributes = True
+
+
+class UserRegister(BaseModel):
+    email: EmailStr
+    password: str = Field(..., min_length=6, max_length=128)
+    full_name: str = Field(..., min_length=2, max_length=150)
+
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class UserUpdate(BaseModel):
+    full_name: str | None = Field(default=None, min_length=2, max_length=150)
+    bio: str | None = Field(default=None, max_length=300)
+    preferred_region_id: int | None = None
+
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str = Field(..., min_length=6, max_length=128)
+
+
+class UserResponse(BaseModel):
+    id: int
+    email: EmailStr
+    full_name: str
+    bio: str | None = None
+    avatar_url: str | None = None
+    role: str
+    is_active: bool
+    created_at: datetime
+    favorite_card_ids: list[int] = Field(default_factory=list)
+    preferred_region_id: int | None = None
+    compare_card_ids: list[int] = Field(default_factory=list)
+
+    class Config:
+        from_attributes = True
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse

@@ -9,7 +9,7 @@ from starlette.datastructures import UploadFile
 from wtforms import Field, FileField, FloatField, SelectField, StringField
 
 from .database import SessionLocal
-from .models import BankCard, CardBadge, CardType, Region
+from .models import BankCard, CardBadge, CardType, Region, User
 
 MEDIA_ROOT = Path(__file__).resolve().parent.parent / "media"
 
@@ -456,3 +456,48 @@ class RegionAdmin(ModelView, model=Region):
     icon = "fa-solid fa-map-location-dot"
     column_list = [Region.id, Region.code, Region.name]
     column_searchable_list = [Region.name, Region.code]
+
+
+class UserAdmin(ModelView, model=User):
+    name = "Пользователь"
+    name_plural = "Пользователи"
+    icon = "fa-solid fa-users"
+    column_list = [
+        User.id,
+        User.full_name,
+        User.email,
+        User.role,
+        User.is_active,
+        User.created_at,
+    ]
+    column_searchable_list = [User.email, User.full_name]
+    form_excluded_columns = [User.hashed_password, User.created_at, User.favorite_cards]
+
+    column_labels = {
+        "id": "ID",
+        "email": "Email",
+        "full_name": "Имя / Псевдоним",
+        "bio": "Подпись автора",
+        "avatar_url": "Ссылка на аватар",
+        "role": "Роль",
+        "is_active": "Активен",
+        "created_at": "Дата регистрации",
+    }
+
+    form_overrides = {
+        "role": SelectField,
+    }
+
+    form_args = {
+        "role": {
+            "choices": [
+                ("user", "Пользователь (читатель)"),
+                ("author", "Автор блога (редакторский кабинет)"),
+                ("admin", "Администратор (полный доступ)"),
+            ],
+            "description": "Выберите «Автор блога», чтобы открыть пользователю доступ к созданию статей.",
+        },
+        "bio": {
+            "description": "Отображается под статьями автора (например: «Финансовый обозреватель»).",
+        },
+    }

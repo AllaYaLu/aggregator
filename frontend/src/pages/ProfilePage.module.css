@@ -1,0 +1,288 @@
+.container {
+    max-width: 920px;
+    margin: 0 auto 48px;
+    padding: 0 20px;
+    font-family: 'Manrope', sans-serif;
+  }
+  
+  .guestBox {
+    background: #ffffff;
+    border: 1px solid #e0d5ff;
+    border-radius: 20px;
+    padding: 40px 24px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(138, 43, 226, 0.06);
+  }
+  
+  .guestTitle {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: #111824;
+    margin: 0 0 10px;
+  }
+  
+  .guestText {
+    color: #6b7280;
+    font-size: 15px;
+    margin: 0 0 20px;
+  }
+  
+  .headerCard {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f4ff 100%);
+    border: 1px solid #e0d5ff;
+    border-radius: 20px;
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    box-shadow: 0 8px 24px rgba(74, 14, 128, 0.06);
+  }
+  
+  .userMain {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  
+  .avatarWrapper {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+  }
+  
+  .avatarImg {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #8A2BE2;
+  }
+  
+  .avatarFallback {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8A2BE2 0%, #4a0e80 100%);
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .avatarUploadLabel {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid #d5b8ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+  
+  .avatarUploadLabel:hover {
+    background: #f1e6ff;
+  }
+  
+  .hiddenInput {
+    display: none;
+  }
+  
+  .nameRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  
+  .userName {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: #111824;
+    margin: 0;
+  }
+  
+  .roleBadge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f1e6ff;
+    color: #8A2BE2;
+  }
+  
+  .roleBadgeAuthor {
+    background: #ecfdf5;
+    color: #059669;
+  }
+  
+  .roleBadgeAdmin {
+    background: #fef3c7;
+    color: #b45309;
+  }
+  
+  .userEmail {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+  }
+  
+  .headerActions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  
+  .studioBtn {
+    padding: 10px 18px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #8A2BE2 0%, #4a0e80 100%);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(138, 43, 226, 0.25);
+  }
+  
+  .logoutBtn {
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid #fecaca;
+    background: #fff5f5;
+    color: #dc2626;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  
+  .logoutBtn:hover {
+    background: #fee2e2;
+  }
+  
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  
+  .card {
+    background: #ffffff;
+    border: 1px solid #e0d5ff;
+    border-radius: 18px;
+    padding: 22px 24px;
+    box-shadow: 0 4px 16px rgba(74, 14, 128, 0.04);
+  }
+  
+  .cardTitle {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: #111824;
+    margin: 0 0 16px;
+  }
+  
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #374151;
+  }
+  
+  .input,
+  .textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #d5b8ff;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    outline: none;
+  }
+  
+  .textarea {
+    min-height: 82px;
+    resize: vertical;
+  }
+  
+  .input:focus,
+  .textarea:focus {
+    border-color: #8A2BE2;
+    box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.1);
+  }
+  
+  .saveBtn {
+    align-self: flex-start;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: #8A2BE2;
+    color: #ffffff;
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  
+  .saveBtn:hover {
+    background: #4a0e80;
+  }
+  
+  .saveBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  .successMsg {
+    font-size: 13px;
+    font-weight: 700;
+    color: #059669;
+    background: #ecfdf5;
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+  
+  .errorMsg {
+    font-size: 13px;
+    font-weight: 700;
+    color: #b91c1c;
+    background: #fef2f2;
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+  
+  @media (max-width: 768px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  

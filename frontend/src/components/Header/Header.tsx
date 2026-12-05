@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAppContext } from '../../context/AppContext';
+import { useAuth } from '../../context/AuthContext';
 import { RegionModal } from '../RegionModal/RegionModal';
 import styles from './Header.module.css';
 
@@ -19,6 +20,7 @@ export function Header() {
   const [isRegionModalOpen, setIsRegionModalOpen] = useState<boolean>(false);
   const [showRegionPopover, setShowRegionPopover] = useState<boolean>(false);
   const [detectedRegionName, setDetectedRegionName] = useState<string>('');
+  const { user, openAuthModal } = useAuth();
 
   useEffect(() => {
     const isConfirmed = localStorage.getItem(REGION_CONFIRMED_KEY) === 'true';
@@ -81,16 +83,16 @@ export function Header() {
             </Link>
 
             <div className={styles.regionBox}>
-            <button
-              type="button"
-              className={styles.regionWrapper}
-              onClick={() => setIsRegionModalOpen(true)}
-              title="Нажмите, чтобы выбрать регион"
-            >
-              <span>📍</span>
-              <span className={styles.regionName}>{currentRegionName}</span>
-              <span className={styles.regionArrow}>▼</span>
-            </button>
+              <button
+                type="button"
+                className={styles.regionWrapper}
+                onClick={() => setIsRegionModalOpen(true)}
+                title="Нажмите, чтобы выбрать регион"
+              >
+                <span>📍</span>
+                <span className={styles.regionName}>{currentRegionName}</span>
+                <span className={styles.regionArrow}>▼</span>
+              </button>
 
 
               {showRegionPopover && detectedRegionName && (
@@ -162,6 +164,25 @@ export function Header() {
                 <span className={styles.counter}>{compareIds.length}</span>
               )}
             </NavLink>
+            {user ? (
+              <NavLink
+                to="/profile"
+                className={({ isActive }) =>
+                  `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
+                }
+              >
+                👤 {user.full_name.split(' ')[0]}
+              </NavLink>
+            ) : (
+              <button
+                type="button"
+                className={styles.navLink}
+                onClick={() => openAuthModal('login')}
+                style={{ border: '1px solid #e0d5ff', background: '#faf9ff', cursor: 'pointer' }}
+              >
+                Войти
+              </button>
+            )}
           </nav>
         </div>
       </header>

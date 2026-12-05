@@ -1,8 +1,11 @@
+from datetime import UTC, datetime
+
 from sqlalchemy import (
     JSON,
     Boolean,
     Column,
     Date,
+    DateTime,
     Float,
     ForeignKey,
     Integer,
@@ -95,3 +98,42 @@ class BankCard(Base):
 
     def __str__(self) -> str:
         return f"{self.bank_name} — {self.name}"
+
+
+user_favorite_cards = Table(
+    "user_favorite_cards",
+    Base.metadata,
+    Column("user_id", Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("card_id", Integer, ForeignKey("bank_cards.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+user_compare_cards = Table(
+    "user_compare_cards",
+    Base.metadata,
+    Column("user_id", Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("card_id", Integer, ForeignKey("bank_cards.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    hashed_password = Column(String(255), nullable=False)
+    full_name = Column(String(150), nullable=False)
+    bio = Column(String(300), nullable=True)  # Короткая подпись автора (например: "Финансовый аналитик")
+    avatar_url = Column(String(500), nullable=True)
+    preferred_region_id = Column(Integer, ForeignKey("regions.id", ondelete="SET NULL"), nullable=True)
+
+    # Роли: "user" | "author" | "admin"
+    role = Column(String(20), default="user", nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
+
+    favorite_cards = relationship("BankCard", secondary=user_favorite_cards)
+    compare_cards = relationship("BankCard", secondary=user_compare_cards)
+
+    def __str__(self) -> str:
+        return f"{self.full_name} ({self.email}) [{self.role}]"
