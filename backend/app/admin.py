@@ -9,7 +9,7 @@ from starlette.datastructures import UploadFile
 from wtforms import Field, FileField, FloatField, SelectField, StringField
 
 from .database import SessionLocal
-from .models import BankCard, CardBadge, CardType, Region, User
+from .models import Article, BankCard, CardBadge, CardType, Comment, Region, User
 
 MEDIA_ROOT = Path(__file__).resolve().parent.parent / "media"
 
@@ -501,3 +501,35 @@ class UserAdmin(ModelView, model=User):
             "description": "Отображается под статьями автора (например: «Финансовый обозреватель»).",
         },
     }
+
+
+class ArticleAdmin(ModelView, model=Article):
+    name = "Статья"
+    name_plural = "Статьи блога"
+    icon = "fa-solid fa-newspaper"
+    column_list = [
+        Article.id,
+        Article.title,
+        Article.category,
+        Article.author,
+        Article.is_published,
+        Article.views_count,
+        Article.created_at,
+    ]
+    column_searchable_list = [Article.title, Article.slug]
+    form_excluded_columns = [Article.comments, Article.created_at, Article.updated_at]
+
+
+class CommentAdmin(ModelView, model=Comment):
+    name = "Комментарий"
+    name_plural = "Комментарии"
+    icon = "fa-solid fa-comments"
+    column_list = [
+        Comment.id,
+        Comment.author,
+        Comment.article,
+        Comment.content,
+        Comment.created_at,
+    ]
+    column_searchable_list = [Comment.content]
+    form_excluded_columns = [Comment.created_at]

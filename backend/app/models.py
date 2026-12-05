@@ -134,6 +134,63 @@ class User(Base):
 
     favorite_cards = relationship("BankCard", secondary=user_favorite_cards)
     compare_cards = relationship("BankCard", secondary=user_compare_cards)
+    articles = relationship("Article", back_populates="author", cascade="all, delete-orphan")
+    comments = relationship("Comment", back_populates="author", cascade="all, delete-orphan")
 
     def __str__(self) -> str:
         return f"{self.full_name} ({self.email}) [{self.role}]"
+
+
+class Article(Base):
+    __tablename__ = "articles"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(250), nullable=False)
+    slug = Column(String(280), unique=True, index=True, nullable=False)
+    excerpt = Column(String(500), nullable=True)  # Краткий анонс для карточки в ленте
+    content = Column(Text, nullable=False)  # HTML-контент из редактора (с картинками и графиками)
+    cover_url = Column(String(500), nullable=True)
+    category = Column(String(80), default="Обзоры карт", nullable=False)
+
+    is_published = Column(Boolean, default=False, nullable=False)
+    views_count = Column(Integer, default=0, nullable=False)
+
+    author_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    author = relationship("User", back_populates="articles")
+
+    comments = relationship(
+        "Comment",
+        back_populates="article",
+        cascade="all, delete-orphan",
+        order_by="Comment.created_at.asc()",
+    )
+
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
+    updated_at = Column(
+        DateTime,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+        nullable=False,
+    )
+
+    def __str__(self) -> str:
+        status_label = "Опубликована" if self.is_published else "Черновик"
+        return f"{self.title} [{status_label}]"
+
+
+class Comment(Base):
+    __tablename__ = "comments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    content = Column(Text, nullable=False)
+
+    article_id = Column(Integer, ForeignKey("articles.id", ondelete="CASCADE"), nullable=False)
+    article = relationship("Article", back_populates="comments")
+
+    author_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    author = relationship("User", back_populates="comments")
+
+    created_at = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)
+
+    def __str__(self) -> str:
+        return f"Комментарий #{self.id} к статье #{self.article_id}"
